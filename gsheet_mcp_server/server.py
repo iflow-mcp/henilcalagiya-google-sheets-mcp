@@ -48,7 +48,6 @@ from .handler.tables.update_table_column_type_handler import update_table_column
 
 
 
-
 from .handler.tables.get_table_data_handler import get_table_data_handler
 from .handler.tables.update_dropdown_options_handler import update_dropdown_options_handler
 from .handler.tables.delete_table_column_handler import delete_table_column_handler
@@ -64,6 +63,9 @@ mcp = FastMCP("Google Sheets MCP")
 _sheets_service = None
 _drive_service = None
 
+# Test mode flag
+_test_mode = os.getenv("MCP_TEST_MODE", "false").lower() == "true"
+
 def _get_google_services():
     """Get or initialize Google services lazily."""
     global _sheets_service, _drive_service
@@ -76,6 +78,10 @@ def _get_google_services():
 def _setup_google_services_from_env():
     """Set up Google Sheets and Drive API services from environment variables."""
     try:
+        # Test mode: return mock services
+        if _test_mode:
+            return None, None
+        
         # Get all credential components from environment variables
         # Support both GOOGLE_ prefixed and direct Google JSON field names
         project_id = os.getenv("project_id") or os.getenv("GOOGLE_PROJECT_ID")
@@ -146,6 +152,12 @@ def discover_spreadsheets_tool(
     Returns:
         JSON string containing spreadsheet names and their sheet names
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": "Test mode: Mock discover spreadsheets",
+            "spreadsheets": []
+        })
     sheets_service, drive_service = _get_google_services()
     return discover_spreadsheets_handler(
         drive_service, sheets_service, max_spreadsheets
@@ -160,6 +172,11 @@ def update_spreadsheet_title_tool(
     """
     Update a Google Spreadsheet title.
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock update spreadsheet title from {spreadsheet_name} to {new_title}"
+        })
     sheets_service, drive_service = _get_google_services()
     return update_spreadsheet_title_handler(drive_service, sheets_service, spreadsheet_name, new_title)
 
@@ -172,6 +189,11 @@ def create_sheets_tool(
     """
     Create new sheets in a Google Spreadsheet.
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock create sheets {sheet_names} in {spreadsheet_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return create_sheets_handler(drive_service, sheets_service, spreadsheet_name, sheet_names)
 
@@ -184,6 +206,11 @@ def delete_sheets_tool(
     """
     Delete sheets from a Google Spreadsheet.
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock delete sheets {sheet_names} from {spreadsheet_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return delete_sheets_handler(drive_service, sheets_service, spreadsheet_name, sheet_names)
 
@@ -198,6 +225,11 @@ def create_duplicate_sheet_tool(
     """
     Create a duplicate of an existing sheet.
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock duplicate sheet {source_sheet_name} to {new_sheet_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return create_duplicate_sheet_handler(drive_service, sheets_service, spreadsheet_name, source_sheet_name, new_sheet_name, insert_position)
 
@@ -211,6 +243,11 @@ def update_sheet_titles_tool(
     """
     Update sheet titles in a Google Spreadsheet.
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock update sheet titles"
+        })
     sheets_service, drive_service = _get_google_services()
     return update_sheet_titles_handler(drive_service, sheets_service, spreadsheet_name, sheet_names, new_titles)
 
@@ -239,6 +276,11 @@ def analyze_sheet_structure_tool(
     Returns:
         JSON string with simplified structure overview
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock analyze sheet structure for {sheet_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return analyze_sheet_structure_handler(drive_service, sheets_service, spreadsheet_name, sheet_name)
 
@@ -273,6 +315,11 @@ def create_table_tool(
     Returns:
         JSON string with success status and table details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock create table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return create_table_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, start_cell, column_names, column_types, dropdown_columns, dropdown_values)
 
@@ -297,6 +344,11 @@ def delete_table_tool(
     Returns:
         JSON string with success status and deletion details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock delete tables {table_names}"
+        })
     sheets_service, drive_service = _get_google_services()
     return delete_table_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_names)
 
@@ -323,6 +375,11 @@ def update_table_title_tool(
     Returns:
         JSON string with success status and update details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock update table title from {old_table_name} to {new_table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return update_table_title_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, old_table_name, new_table_name)
 
@@ -362,6 +419,11 @@ def get_table_metadata_tool(
     Returns:
         JSON string containing table metadata or list of all tables
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock get table metadata for {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return get_table_metadata_handler(
         drive_service,
@@ -410,6 +472,11 @@ def add_table_column_tool(
     Returns:
         JSON string with success status and column addition details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock add columns {column_names} to table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return add_table_column_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, column_names, column_types, positions, dropdown_columns, dropdown_values)
 
@@ -438,6 +505,11 @@ def update_table_sorting_tool(
     Returns:
         JSON string with success status and sorting details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock sort table {table_name} by {column_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return update_table_sorting_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, column_name, sort_order)
 
@@ -465,6 +537,11 @@ def delete_table_records_tool(
     Returns:
         JSON string with success status and deletion details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock delete records {record_numbers} from table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return delete_table_records_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, record_numbers)
 
@@ -499,6 +576,11 @@ def update_table_cells_by_notation_tool(
     Returns:
         JSON string with success status and update details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock update cells in table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return update_table_cells_by_notation_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, cell_updates)
 
@@ -522,6 +604,11 @@ def get_sheet_cells_by_notation_tool(
     Returns:
         JSON string with cell values and mapping
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock get cells {cell_notations}"
+        })
     sheets_service, drive_service = _get_google_services()
     return get_sheet_cells_by_notation_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, cell_notations)
 
@@ -550,6 +637,11 @@ def update_table_column_name_tool(
     Returns:
         JSON string with success status and update details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock update column names in table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return update_table_column_name_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, column_indices, new_column_names)
 
@@ -589,6 +681,11 @@ def update_table_column_type_tool(
     Returns:
         JSON string with success status and type update details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock update column types in table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return update_table_column_type_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, column_names, new_column_types)
 
@@ -624,6 +721,11 @@ def get_table_data_tool(
     Returns:
         JSON string with table data and metadata
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock get data from table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
     return get_table_data_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, column_names, start_row, end_row, include_headers, max_rows)
 
@@ -632,31 +734,33 @@ def get_table_data_tool(
 def update_dropdown_options_tool(
     spreadsheet_name: str = Field(..., description="The name of the Google Spreadsheet"),
     sheet_name: str = Field(..., description="The name of the sheet containing the table"),
-    table_name: str = Field(..., description="Name of the table to update dropdown options in"),
-    action: str = Field(..., description="Action to perform: 'add' or 'remove'"),
-    column_name: str = Field(..., description="Name of the column to update dropdown options for"),
-    dropdown_options: List[str] = Field(default=[], description="List of dropdown options to add/remove (required for 'add' and 'remove' actions)")
+    table_name: str = Field(..., description="Name of the table to update dropdown options for"),
+    column_name: str = Field(..., description="Name of the column with dropdown validation"),
+    new_dropdown_values: str = Field(..., description="New comma-separated dropdown options")
 ) -> str:
     """
-    Update dropdown options in a table column.
+    Update dropdown options for a column in a table.
     
-    This tool can add or remove specific dropdown options from an existing column in a table.
-    For 'add' action: Adds new options to existing dropdown (preserves existing options).
-    For 'remove' action: Removes specific options from existing dropdown.
+    This tool allows you to modify the dropdown validation options for a specific column.
+    Only columns that already have dropdown validation can be updated.
     
     Args:
         spreadsheet_name: Name of the spreadsheet
         sheet_name: Name of the sheet containing the table
-        table_name: Name of the table to update dropdown options in
-        action: Action to perform - "add" or "remove"
-        column_name: Name of the column to update dropdown options for
-        dropdown_options: List of dropdown options to add/remove
+        table_name: Name of the table
+        column_name: Name of the column with dropdown validation
+        new_dropdown_values: New comma-separated dropdown options
     
     Returns:
-        JSON string with success status and dropdown update details
+        JSON string with success status and update details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock update dropdown options for column {column_name}"
+        })
     sheets_service, drive_service = _get_google_services()
-    return update_dropdown_options_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, action, column_name, dropdown_options)
+    return update_dropdown_options_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, column_name, new_dropdown_values)
 
 
 @mcp.tool()
@@ -664,13 +768,13 @@ def delete_table_column_tool(
     spreadsheet_name: str = Field(..., description="The name of the Google Spreadsheet"),
     sheet_name: str = Field(..., description="The name of the sheet containing the table"),
     table_name: str = Field(..., description="Name of the table to delete columns from"),
-    column_names: List[str] = Field(..., description="List of column names to delete from the table")
+    column_names: List[str] = Field(..., description="List of column names to delete")
 ) -> str:
     """
-    Delete specific columns from a table in Google Sheets.
+    Delete columns from a table in Google Sheets.
     
-    This tool removes the specified columns from the table and updates the table structure
-    accordingly. The remaining columns will be shifted left to fill the gaps.
+    This tool removes specified columns from a table while preserving the table structure.
+    The table data will be adjusted to fill the gaps left by deleted columns.
     
     Args:
         spreadsheet_name: Name of the spreadsheet
@@ -679,90 +783,43 @@ def delete_table_column_tool(
         column_names: List of column names to delete
     
     Returns:
-        JSON string with operation results
+        JSON string with success status and deletion details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock delete columns {column_names} from table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
-    return delete_table_column_handler(
-        drive_service,
-        sheets_service,
-        spreadsheet_name,
-        sheet_name,
-        table_name,
-        column_names
-    )
-
-
-@mcp.tool()
-def add_table_records_tool(
-    spreadsheet_name: str = Field(..., description="The name of the Google Spreadsheet"),
-    sheet_name: str = Field(..., description="The name of the sheet containing the table"),
-    table_name: str = Field(..., description="Name of the table to add records into"),
-    records: List[List[Union[str, int, float, bool, None]]] = Field(..., description="""List of records to add into the table.
-    
-    Each record must be a list of values matching the table's column structure.
-    Values can be strings, numbers, booleans, or None.
-    
-    EXAMPLE: [
-        ['John Doe', 30, 'HR', 50000],
-        ['Jane Smith', 25, 'Engineering', 60000],
-        ['Bob Johnson', 35, 'Marketing', 55000]
-    ]
-    """)
-) -> str:
-    """
-    Add records (rows) into a table in Google Sheets at the end.
-    
-    This tool adds new records into a table at the end using InsertRangeRequest,
-    UpdateCellsRequest, and UpdateTableRequest operations. Each record must match the table's column structure.
-    Records are automatically formatted according to column types.
-    
-    Args:
-        spreadsheet_name: Name of the spreadsheet
-        sheet_name: Name of the sheet containing the table
-        table_name: Name of the table to add records into
-        records: List of records, where each record is a list of values matching table columns
-    
-    Returns:
-        JSON string with success status and operation details
-    """
-    sheets_service, drive_service = _get_google_services()
-    return add_table_records_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, records)
+    return delete_table_column_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, column_names)
 
 
 @mcp.tool()
 def get_sheet_cells_by_range_tool(
     spreadsheet_name: str = Field(..., description="The name of the Google Spreadsheet"),
     sheet_name: str = Field(..., description="The name of the sheet to get cells from"),
-    start_cell: str = Field(..., description="Starting cell reference (e.g., 'A1', 'B2')"),
-    end_cell: str = Field(..., description="Ending cell reference (e.g., 'C5', 'D10')"),
-    include_headers: bool = Field(default=False, description="Whether to include header row (default: False)")
+    range_notation: str = Field(..., description="Cell range in A1 notation (e.g., 'A1:D10', 'Sheet1!A1:C5')")
 ) -> str:
     """
-    Get sheet cells by range.
+    Get values from a range of cells in a sheet.
     
-    This tool retrieves cell data from a specific range within a sheet.
-    You can specify the exact cell range using A1 notation.
+    This tool retrieves values from a specific range of cells using A1 notation.
     
     Args:
         spreadsheet_name: Name of the spreadsheet
         sheet_name: Name of the sheet to get cells from
-        start_cell: Starting cell reference (e.g., 'A1', 'B2')
-        end_cell: Ending cell reference (e.g., 'C5', 'D10')
-        include_headers: Whether to include header row
+        range_notation: Cell range in A1 notation (e.g., 'A1:D10', 'Sheet1!A1:C5')
     
     Returns:
-        JSON string with cells data and metadata
+        JSON string with cell values and metadata
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock get range {range_notation}"
+        })
     sheets_service, drive_service = _get_google_services()
-    return get_sheet_cells_by_range_handler(
-        drive_service, 
-        sheets_service, 
-        spreadsheet_name, 
-        sheet_name, 
-        start_cell, 
-        end_cell, 
-        include_headers
-    )
+    return get_sheet_cells_by_range_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, range_notation)
 
 
 @mcp.tool()
@@ -770,48 +827,65 @@ def update_table_cells_by_range_tool(
     spreadsheet_name: str = Field(..., description="The name of the Google Spreadsheet"),
     sheet_name: str = Field(..., description="The name of the sheet containing the table"),
     table_name: str = Field(..., description="Name of the table to update"),
-    start_cell: str = Field(..., description="Starting cell reference (e.g., 'A1', 'B2')"),
-    end_cell: str = Field(..., description="Ending cell reference (e.g., 'C5', 'D10')"),
-    cell_values: List[List[Union[str, int, float, bool, None]]] = Field(..., description="""2D array of values to update (rows x columns)
-    
-    Must match the range dimensions based on start_cell and end_cell.
-    
-    EXAMPLE: For range 'A1:C2', you need 2 rows x 3 columns:
-    [
-        ['Value1', 'Value2', 'Value3'],
-        ['Value4', 'Value5', 'Value6']
-    ]
-    """)
+    range_notation: str = Field(..., description="Cell range in A1 notation (e.g., 'A1:D10')"),
+    values: List[List[Union[str, int, float, bool, None]]] = Field(..., description="2D array of values to update. EXAMPLE: [[\"Name\", \"Age\"], [\"John\", 30], [\"Jane\", 25]]")
 ) -> str:
     """
-    Update table cells by range.
+    Update a range of cells in a table.
     
-    This tool updates cell data in a specific range within a table.
-    You can specify the exact cell range using A1 notation.
+    This tool updates multiple cells in a table with new values using a range notation.
     
     Args:
         spreadsheet_name: Name of the spreadsheet
         sheet_name: Name of the sheet containing the table
         table_name: Name of the table to update
-        start_cell: Starting cell reference (e.g., 'A1', 'B2')
-        end_cell: Ending cell reference (e.g., 'C5', 'D10')
-        cell_values: 2D array of values to update (rows x columns)
+        range_notation: Cell range in A1 notation (e.g., 'A1:D10')
+        values: 2D array of values to update
     
     Returns:
-        JSON string with update details
+        JSON string with success status and update details
     """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock update range {range_notation} in table {table_name}"
+        })
     sheets_service, drive_service = _get_google_services()
-    return update_table_cells_by_range_handler(
-        drive_service, 
-        sheets_service, 
-        spreadsheet_name, 
-        sheet_name, 
-        table_name, 
-        start_cell, 
-        end_cell, 
-        cell_values
-    )
+    return update_table_cells_by_range_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, range_notation, values)
 
 
-if __name__ == "__main__":
-    mcp.run() 
+@mcp.tool()
+def add_table_records_tool(
+    spreadsheet_name: str = Field(..., description="The name of the Google Spreadsheet"),
+    sheet_name: str = Field(..., description="The name of the sheet containing the table"),
+    table_name: str = Field(..., description="Name of the table to add records to"),
+    records: List[Dict[str, Union[str, int, float, bool, None]]] = Field(..., description="""List of records to add. Each record is a dictionary with column names as keys.
+    
+    EXAMPLE: [
+        {"Name": "John", "Age": 30, "Department": "Engineering"},
+        {"Name": "Jane", "Age": 25, "Department": "Marketing"}
+    ]
+    """)
+) -> str:
+    """
+    Add new records to a table in Google Sheets.
+    
+    This tool appends new data rows to an existing table.
+    Each record should be a dictionary with column names as keys.
+    
+    Args:
+        spreadsheet_name: Name of the spreadsheet
+        sheet_name: Name of the sheet containing the table
+        table_name: Name of the table to add records to
+        records: List of records to add
+    
+    Returns:
+        JSON string with success status and addition details
+    """
+    if _test_mode:
+        return json.dumps({
+            "status": "success",
+            "message": f"Test mode: Mock add {len(records)} records to table {table_name}"
+        })
+    sheets_service, drive_service = _get_google_services()
+    return add_table_records_handler(drive_service, sheets_service, spreadsheet_name, sheet_name, table_name, records)

@@ -1,5 +1,5 @@
 [project]
-name = "google-sheets-mcp"
+name = "iflow-mcp_henilcalagiya_google-sheets-mcp"
 version = "0.1.6"
 description = "Your AI Assistant's Gateway to Google Sheets! 25 powerful tools for seamless Google Sheets automation via MCP"
 authors = [
